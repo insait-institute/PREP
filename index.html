@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PREP is a memory for long video that is written as text while the video streams, by predicting each clip before seeing it.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PREP: Predictive Polymorphic Memory for Long-form Egocentric Videos">
+  <meta property="og:description" content="One memory for any long video: a tree of short text notes, written while the video streams, by predicting each clip before seeing it.">
+  <meta property="og:url" content="https://prep.insait.ai/">
+  <meta property="og:image" content="https://prep.insait.ai/static/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PREP: the memory of one week of video, drawn as a structure of notes.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://prep.insait.ai/static/img/share.jpg">
+  <link rel="canonical" href="https://prep.insait.ai/">
+  <title>PREP: Predictive Polymorphic Memory for Long-form Egocentric Videos</title>
+  <link rel="stylesheet" href="./static/css/page.css">
+  <link rel="icon" href="./static/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>PREP: Predictive Polymorphic Memory <br>for Long-form Egocentric Videos</h1>
+    <p class="authors">
+      <span><a href="https://insait.ai/lorenzo-venturoli/">Lorenzo Venturoli</a><sup>1</sup>,</span>
+      <span><a href="https://vision.insait.ai/people/nikola-popovic/">Nikola Popovic</a><sup>1</sup>,</span>
+      <span><a href="https://alessiotonioni.github.io/">Alessio Tonioni</a><sup>2</sup>,</span>
+      <span><a href="https://xianyongqin.github.io/">Yongqin Xian</a><sup>2</sup>,</span>
+      <br>
+      <span><a href="https://vision.insait.ai/people/luc-van-gool/">Luc Van Gool</a><sup>1</sup>,</span>
+      <span><a href="https://federicotombari.github.io/">Federico Tombari</a><sup>2</sup>,</span>
+      <span><a href="https://insait.ai/dr-danda-paudel/">Danda Pani Paudel</a><sup>1</sup></span>
+    </p>
+    <p class="places"><span><sup>1</sup>INSAIT, Sofia University "St. Kliment Ohridski"</span> <span><sup>2</sup>Google</span></p>
+    <p class="logos">
+      <a href="https://insait.ai/"><img src="static/img/insait.png" alt="INSAIT" width="456" height="131" class="l-insait"></a>
+      <a href="https://about.google/"><img src="static/img/google.svg" alt="Google" width="272" height="92" class="l-google"></a>
+    </p>
+    <p class="links">
+      <span class="pill off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Paper (soon)</span>
+      <span class="pill off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>Code (soon)</span>
+      <a class="pill" href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Video</a>
+      <a class="pill" href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h6v7c0 4-2 6-5 7M14 4h6v7c0 4-2 6-5 7"/></svg>BibTeX</a>
+    </p>
+  </div>
+</header>
+
+<section class="teaser">
+  <div class="wrap">
+    <div class="glance">
+      <h2>TL;DR</h2>
+      <ul class="tldr">
+        <li><b>A tree of notes.</b> PREP turns a video stream into short text notes, from single events to general routines.</li>
+        <li><b>Predict, then write.</b> It guesses each new clip from its memory, then writes down what the guess missed.</li>
+        <li><b>One memory for all.</b> Without training, it is the best memory method on five episodic and spatial benchmarks.</li>
+      </ul>
+      <video controls playsinline preload="none" poster="./static/img/teaser-poster.jpg">
+        <source src="./static/video/prep-short.mp4" type="video/mp4">
+      </video>
+      <ul class="facts">
+        <li><b>5 of 5</b><span>benchmarks where PREP is the best memory method</span></li>
+        <li><b id="fact-speed"></b><span>faster than real time, on one GPU</span></li>
+        <li><b id="fact-mb"></b><span>of text per hour of video</span></li>
+        <li><b>0</b><span>past frames kept</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="abstract" class="band">
+  <div class="wrap narrow">
+    <h2>Abstract</h2>
+    <p class="justify">
+      Long-form memory is crucial for egocentric video understanding and its applications in augmented reality and
+      robotics, since questions often hinge on what happened, who was involved, when, and where, minutes or hours
+      earlier. However, existing memory methods are too specialized. Episodic methods lose visual and spatial detail,
+      while spatial methods ignore events and time. None holistically outperforms a general-purpose vision-language
+      model (VLM), and most cannot process streaming video or require hundreds of megabytes per hour. We propose PREP,
+      a streaming memory framework with two branches. The polymorphic branch organizes memory as an evolving tree of
+      concepts, from one-time events to abstract routines. The predictive branch poses challenges about incoming
+      frames, answers them from memory, and forwards the results to the polymorphic branch, which incorporates missing
+      information or reinforces existing knowledge. Built entirely from training-free VLM agents, PREP achieves
+      state-of-the-art results on five episodic and spatial egocentric benchmarks, runs on streaming video in real
+      time, and uses under 1&nbsp;MB/hour of storage. Our analysis shows that PREP retrieves correct evidence more
+      often than competing methods, while nodes summarizing recurring patterns improve accuracy and efficiency.
+    </p>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="panel how" id="how" data-step="0">
+      <svg viewBox="0 0 960 400" role="img" aria-labelledby="how-cap">
+        <defs>
+          <clipPath id="how-clip"><rect x="40" y="130" width="190" height="190" rx="12"/></clipPath>
+          <filter id="how-blur"><feGaussianBlur stdDeviation="14"/></filter>
+        </defs>
+
+        <!-- the video stream -->
+        <text class="h-label" x="135" y="30" text-anchor="middle">video stream</text>
+        <g class="h-past">
+          <image href="./static/img/window_878.jpg" x="40" y="46" width="56" height="56" preserveAspectRatio="xMidYMid slice"/>
+          <image href="./static/img/window_3116.jpg" x="107" y="46" width="56" height="56" preserveAspectRatio="xMidYMid slice"/>
+          <line x1="40" y1="46" x2="96" y2="102"/><line x1="107" y1="46" x2="163" y2="102"/>
+          <text x="198" y="80" text-anchor="middle">gone</text>
+        </g>
+        <g class="h-clip" data-cls="0:in,1:veil,2:veil,4:out,5:out,6:out">
+          <g clip-path="url(#how-clip)"><image href="./static/img/window_4280.jpg" x="40" y="130" width="190" height="190" preserveAspectRatio="xMidYMid slice"/></g>
+          <rect x="40" y="130" width="190" height="190" rx="12"/>
+        </g>
+        <text class="h-note" x="135" y="346" text-anchor="middle" data-a="0" data-b="0">a new 30-second clip</text>
+        <text class="h-note" x="135" y="346" text-anchor="middle" data-a="1" data-b="2">hidden from the memory</text>
+        <text class="h-note" x="135" y="346" text-anchor="middle" data-a="3" data-b="3">read once</text>
+        <text class="h-note" x="135" y="346" text-anchor="middle" data-a="4">thrown away</text>
+
+        <!-- the loop on one clip -->
+        <g data-a="1" data-b="4">
+          <rect class="h-card" x="280" y="44" width="330" height="78" rx="10"/>
+          <text class="h-role amber" x="296" y="66">Challenger</text><text class="h-sub" x="372" y="66">sees the clip</text>
+          <text class="h-line" x="296" y="89">What is Jake carrying to the kitchen?</text>
+          <text class="h-line" x="296" y="110">How does Lucia say to clean it?</text>
+        </g>
+        <g data-a="2" data-b="4">
+          <rect class="h-card" x="280" y="136" width="330" height="78" rx="10"/>
+          <text class="h-role blue" x="296" y="158">Predictor</text><text class="h-sub" x="360" y="158">sees only the memory</text>
+          <text class="h-line" x="296" y="181">The wooden tray.</text>
+          <text class="h-line" x="296" y="202">Wash it with water.</text>
+          <path class="h-wire" d="M 610 175 C 690 175, 780 200, 824 244"/>
+        </g>
+        <g data-a="3" data-b="4">
+          <text class="h-mark good" x="590" y="182" text-anchor="end">✓</text>
+          <text class="h-mark bad" x="590" y="203" text-anchor="end">✗</text>
+          <rect class="h-card" x="280" y="228" width="330" height="56" rx="10"/>
+          <text class="h-role" x="296" y="250">In the clip</text>
+          <text class="h-line" x="296" y="272">Wipe it with a little water: it is wood.</text>
+        </g>
+        <g data-a="4" data-b="4">
+          <rect class="h-card on" x="280" y="298" width="330" height="56" rx="10"/>
+          <text class="h-role amber" x="296" y="320">Updater</text><text class="h-sub" x="352" y="320">writes only the miss</text>
+          <text class="h-line" x="296" y="342">Lucia: wipe the wooden tray, do not wash it.</text>
+          <path class="h-wire" d="M 610 326 C 700 326, 860 320, 888 262"/>
+        </g>
+        <g data-a="5" data-b="5">
+          <rect class="h-card on" x="280" y="150" width="330" height="78" rx="10"/>
+          <text class="h-role amber" x="296" y="172">Reorganizer</text><text class="h-sub" x="381" y="172">rereads the memory</text>
+          <text class="h-line" x="296" y="195">Lucia keeps explaining kitchen things.</text>
+          <text class="h-line" x="296" y="216">One general note is written above the moments.</text>
+        </g>
+        <g data-a="6">
+          <rect class="h-card" x="280" y="104" width="330" height="56" rx="10"/>
+          <text class="h-role" x="296" y="126">A question, days later</text>
+          <text class="h-line" x="296" y="148">Who knows how to clean the wooden tray?</text>
+          <rect class="h-card on" x="280" y="174" width="330" height="56" rx="10"/>
+          <text class="h-role blue" x="296" y="196">Answerer</text><text class="h-sub" x="360" y="196">reads only the notes</text>
+          <text class="h-line" x="296" y="218">Lucia.</text>
+          <path class="h-wire" d="M 610 202 C 700 202, 880 230, 925 168"/>
+        </g>
+
+        <!-- the memory -->
+        <text class="h-label" x="800" y="30" text-anchor="middle">memory</text>
+        <g class="h-links">
+          <line x1="800" y1="58" x2="690" y2="150"/><line x1="800" y1="58" x2="770" y2="150"/><line x1="800" y1="58" x2="850" y2="150" data-hi="2"/>
+          <line x1="690" y1="150" x2="660" y2="250"/><line x1="690" y1="150" x2="720" y2="250"/>
+          <line x1="770" y1="150" x2="770" y2="250"/><line x1="850" y1="150" x2="830" y2="250" data-hi="2"/>
+          <line x1="850" y1="150" x2="890" y2="250" data-a="4"/>
+          <line x1="800" y1="58" x2="925" y2="150" data-a="5" data-hi="6"/>
+          <path class="dash" d="M 925 150 L 830 250" data-a="5"/><path class="dash" d="M 925 150 L 890 250" data-a="5"/>
+        </g>
+        <circle class="h-root" cx="800" cy="58" r="8"/><text class="h-tag" x="800" y="46" text-anchor="middle">the week</text>
+        <g class="h-days">
+          <circle cx="690" cy="150" r="6"/><text x="676" y="146" text-anchor="end">Day 3</text>
+          <circle cx="770" cy="150" r="6"/><text x="756" y="146" text-anchor="end">Day 4</text>
+          <circle cx="850" cy="150" r="6" data-hi="2"/><text x="836" y="146" text-anchor="end">Day 5</text>
+        </g>
+        <g class="h-leaves">
+          <circle cx="660" cy="250" r="5"/><circle cx="720" cy="250" r="5"/><circle cx="770" cy="250" r="5"/><circle cx="830" cy="250" r="5" data-hi="2"/>
+          <circle class="new" cx="890" cy="250" r="5" data-a="4" data-hi="4"/>
+        </g>
+        <text class="h-tag" x="826" y="272" text-anchor="middle">the tray</text>
+        <text class="h-tag" x="890" y="272" text-anchor="middle" data-a="4">how to</text><text class="h-tag" x="890" y="286" text-anchor="middle" data-a="4">clean it</text>
+        <circle class="h-general" cx="925" cy="150" r="7" data-a="5" data-hi="5,6"/>
+        <text class="h-tag amber" x="925" y="124" text-anchor="middle" data-a="5">Lucia:</text><text class="h-tag amber" x="925" y="137" text-anchor="middle" data-a="5">kitchen</text>
+      </svg>
+      <p class="how-cap" id="how-cap"></p>
+      <div class="bar">
+        <button class="btn" id="how-back" type="button">Back</button>
+        <button class="btn main" id="how-next" type="button">Next</button>
+        <button class="btn" id="how-play" type="button">Pause</button>
+        <button class="btn reset" id="how-reset" type="button">↺ Reset</button>
+        <span class="how-dots" id="how-dots"></span>
+      </div>
+      <p class="hint">A simplified example.</p>
+    </div>
+  </div>
+</section>
+
+<section id="building" class="band">
+  <div class="wrap">
+    <h2>Memory building</h2>
+    <div class="grow">
+      <div class="grow-canvas" id="grow-canvas">
+        <canvas aria-label="The memory structure at the selected moment"></canvas>
+        <div class="zoom">
+          <button class="btn" id="grow-in" type="button" aria-label="Zoom in">+</button>
+          <button class="btn" id="grow-out" type="button" aria-label="Zoom out">−</button>
+          <button class="btn reset" id="grow-reset" type="button">↺ Reset</button>
+        </div>
+      </div>
+      <div class="grow-ctl">
+        <button class="btn main" id="grow-play" type="button">Play the week</button>
+        <input id="grow-slider" type="range" min="0" value="0" step="1" aria-label="Moment of the week">
+      </div>
+      <dl class="grow-stats">
+        <div><dt>Moment</dt><dd id="grow-when"></dd></div>
+        <div><dt>Video seen</dt><dd><span id="grow-hours"></span> <small>h</small></dd></div>
+        <div><dt>Notes</dt><dd id="grow-notes"></dd></div>
+      </dl>
+      <p class="key">
+        <span><i class="moment"></i>one moment</span>
+        <span><i class="general"></i>general note</span>
+        <span><i class="fresh"></i>just written</span>
+      </p>
+      <p class="hint">Zoom with the buttons, a double click, a pinch or Ctrl + scroll. Drag to move. Point at a dot to read its note.</p>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+    <h3>What a memory adds on five benchmarks</h3>
+    <div class="scroll"><div class="chart" id="chart-main"></div></div>
+    <p class="key">
+      <span><i class="k-ours"></i>PREP</span>
+      <span><i class="k-other"></i>other memory methods</span>
+      <span><i class="k-rep"></i>number taken from the method's paper</span>
+    </p>
+    <p class="caption">Each bar is a method's score minus the score of Qwen3.8-27B without memory, which is the vertical line. Right of the line is a gain, left a loss.</p>
+    <h3>Cost: shorter is better</h3>
+    <div class="costs" id="chart-eff"></div>
+    <p class="caption">Storage counts the text and the frames a method keeps. DirectMe answers with a smaller model and without reasoning.</p>
+  </div>
+</section>
+
+<section id="ask-section" class="band">
+  <div class="wrap">
+    <h2>Inference visualization</h2>
+    <div class="panel" id="ask"></div>
+  </div>
+</section>
+
+<section id="loop-section">
+  <div class="wrap">
+    <h2>Experiencing PREP steps</h2>
+    <div class="panel" id="loop"></div>
+  </div>
+</section>
+
+<section id="why" class="band">
+  <div class="wrap">
+    <h2>Why it works</h2>
+    <ul class="why">
+      <li>
+        <h3>It writes what it could not predict</h3>
+        <b id="why-kept"></b>
+        <p>of the facts it had to write down are still answered at the end of the week, against <span id="why-kept-0"></span> without predicting.</p>
+      </li>
+      <li>
+        <h3>It shapes its own structure</h3>
+        <b id="why-found"></b>
+        <p>of MM-Lifelong questions have their answer in what the memory returns, against <span id="why-found-0"></span> without the structure.</p>
+      </li>
+      <li>
+        <h3>It keeps general notes</h3>
+        <b id="why-tokens"></b>
+        <p>more text to read per answer once they are taken away. One general note replaces many searches.</p>
+      </li>
+    </ul>
+    <figure>
+      <img src="./static/img/structures.png" alt="The structure of the memory built by four different models on the same week.">
+      <figcaption>Four models build a memory of the same week. Each finds its own shape.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="video">
+  <div class="wrap">
+    <h2>The full story in three minutes</h2>
+    <video controls playsinline preload="metadata" poster="./static/img/full-poster.jpg">
+      <source src="./static/video/prep-full.mp4" type="video/mp4">
+    </video>
+  </div>
+</section>
+
+<section id="bibtex" class="band">
+  <div class="wrap narrow">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <pre><code id="bib">@misc{venturoli2026prep,
+  title  = {PREP: Predictive Polymorphic Memory for Long-form Egocentric Videos},
+  author = {Lorenzo Venturoli and Nikola Popovic and Alessio Tonioni and Yongqin Xian and Luc Van Gool and Federico Tombari and Danda Pani Paudel},
+  year   = {2026}
+}</code></pre>
+      <button class="btn" id="copy-bib" type="button">Copy</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap narrow">
+    <p>The interactive examples are recordings of the paper's runs. Footage: EgoLife. Fonts: Bricolage Grotesque and Instrument Sans (SIL Open Font License).</p>
+  </div>
+</footer>
+
+<script src="./static/data/windows.js"></script>
+<script src="./static/data/growth.js"></script>
+<script src="./static/data/ask.js"></script>
+<script src="./static/data/tables.js"></script>
+<script src="./static/js/page.js"></script>
+</body>
+</html>
